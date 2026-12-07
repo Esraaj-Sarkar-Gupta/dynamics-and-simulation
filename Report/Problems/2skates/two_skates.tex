@@ -1,0 +1,803 @@
+\section{The Two Skates Rigid-Body Problem}
+Consider a planar rigid body with mass $m$ and moment of inertia $I_G$ about its center of mass $G$. The
+configuration of the body is described using
+
+\begin{equation}
+    \mathbf q = (x,y,\theta)^T
+\end{equation}
+
+where $x,y,\theta$ are measurements made in some global basis relative to some global origin.
+
+\subsection{Preliminary: Single Skate Problem}
+
+The skate is rigidly attached to the body at point $S$, and its position relative to $G$ is given
+by the vector $\mathbf r$. Let the skate's permitted direction of travel make an angle $\beta$ with
+the body-fixed basis $x$ axis.
+
+Thus its unit-fixed tangent and normal unit vectors are respectively given by
+
+\begin{equation}
+    \hat\lambda_t =
+    \begin{pmatrix}
+        \cos \beta \\
+        \sin \beta
+    \end{pmatrix}
+    \qquad
+    \hat\lambda_n =
+    \begin{pmatrix}
+        - \sin \beta \\
+        \cos \beta
+    \end{pmatrix}
+\end{equation}
+
+Assume some global basis $\hat\Lambda_t,\hat\Lambda_n$ where the massive body is rotated by some angle $\theta$. In order
+to represent the local basis to the global basis, one may assert
+
+\begin{equation}
+    \hat\Lambda =
+    \begin{pmatrix}
+        \lambda \cos \left(\beta + \theta \right) \\
+        \lambda \sin \left(\beta + \theta \right)
+    \end{pmatrix}
+\end{equation}
+
+and $\lambda_x = \lambda \cos\beta$ and $\lambda_y \sin\theta$. This implies
+
+\begin{align}
+    \Lambda_x &= \lambda \left( \cos\beta\cos\theta - \sin\beta\sin\theta \right)  =
+    \lambda_x\cos\theta - \lambda_y\sin\theta \\
+    \Lambda_y &= \lambda \left( \cos\beta\sin\theta + \sin\beta\cos\theta \right) =
+    \lambda_x\sin\theta + \lambda_y\cos\theta
+\end{align}
+
+This results in the rotation matrix $R(\theta)$
+
+\begin{equation}
+    \hat\Lambda =
+    \begin{pmatrix}
+        \cos\theta && -\sin\theta \\
+        \sin\theta && \cos\theta
+    \end{pmatrix}
+    \hat\lambda
+\end{equation}
+
+In this global basis, the position of the skate is given by the vector
+
+\begin{equation}
+    \mathbf r_S =
+    \begin{pmatrix}
+      x \\
+      y  
+    \end{pmatrix}
+    + R(\theta) \mathbf r.
+\end{equation}
+
+An emperical constraint is introduced---the skate cannot move in its normal direction, here expressed
+in the global basis:
+
+\begin{equation}
+    \hat\Lambda_n^T\mathbf v_S = 0.
+\end{equation}
+
+The expression for the position of the skate is differentiated to get the velocity of the skate in
+the global basis.
+
+\begin{equation}
+    \mathbf v_S = \frac{d}{dt} \mathbf r_S = \mathbf v_G + \dot\theta \dot R(\theta) \mathbf r + R(\theta) \frac{d \mathbf r}{dt}
+\end{equation}
+
+The vector $\mathbf r$ does not change with time. Thus, the emperical constraint can be written as
+
+\begin{equation}
+    \hat\Lambda_n^T \mathbf v_G + \dot\theta \hat\lambda_n^T 
+    \begin{pmatrix}
+        0 && -1 \\
+        1 && 0      
+    \end{pmatrix}
+    \mathbf r = 0 \qquad \text{(This is a demonstrable result)}
+\end{equation}
+
+Let $\mathbf r = \left(a, b\right)^T$. Then
+
+\begin{equation}
+    \hat\lambda_n^T 
+    \begin{pmatrix}
+        0 && -1 \\
+        1 && 0      
+    \end{pmatrix}
+    \mathbf r = a \cos\beta + b \sin\beta
+\end{equation}
+
+which is defined to be $h$. Given the definition of $\Lambda_n$, the final constraint is given
+by the scalar equation
+
+\begin{equation}
+    -\sin(\theta + \beta) \dot x +
+    \cos(\theta + \beta)\dot y +
+    h\dot\theta = 0
+\end{equation}
+
+\subsubsection{Solving for the System: Newton-Euler Formalism}
+It is known that the skate applies a reaction force perpendicular to the direction of its
+permissible translation. Let the magnitude of translation be $\lambda$ (not be confused with the
+direction unit vectors $\hat\lambda_x$). Thus,
+
+\begin{equation}
+    \mathbf F_s = \lambda \hat\Lambda_n.
+\end{equation}
+
+Decomposing while using Newton's Second Law,
+
+\begin{align}
+    m\ddot{x} &= -\lambda \sin(\theta + \beta) \\
+    m\ddot{y} &= \lambda \cos(\theta + \beta)
+\end{align}
+
+and the moment about $G$ is
+
+\begin{equation}
+    \mathbf\tau_G = R(\theta) \mathbf r \times \lambda\hat\Lambda_n|_z = \lambda h
+\end{equation}
+
+and consequently,
+
+\begin{equation}
+    I_G\ddot{\theta} = \lambda h.
+\end{equation}
+
+Differentiating the velocity constraint generates an additional constraint
+
+\begin{equation}
+    -\sin(\theta+\beta)\ddot x
+    +\cos(\theta+\beta)\ddot y+h\ddot\theta =
+    \dot\theta\left[
+    \cos(\theta+\beta)\dot x+
+    \sin(\theta+\beta)\dot y
+    \right].
+\end{equation}
+
+Placing these in the matrix formulation, first, matrix $A$ is defined as
+
+\begin{equation}
+    A(\mathbf q)=
+    \begin{pmatrix}
+    -\sin(\theta+\beta)&
+    \cos(\theta+\beta)&h
+    \end{pmatrix}
+\end{equation}
+
+and $M$ is defined
+
+\begin{equation}
+    M=
+    \begin{pmatrix}
+    m&0&0\\
+    0&m&0\\
+    0&0&I_G
+    \end{pmatrix}.
+\end{equation}
+
+These yield the matrix equation
+
+\begin{equation}
+    \begin{pmatrix}
+    M&-A^\top\\
+    A&0
+    \end{pmatrix}
+    \begin{pmatrix}
+    \ddot{\mathbf q}\\
+    \lambda
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+    \mathbf 0\\
+    -\dot A\dot{\mathbf q}
+    \end{pmatrix}.
+\end{equation}
+
+\subsubsection{Deriving the same equations: The Euler Lagrange Formalism}
+In this section the same equations are derived. It is also demonstrated that both the Euler-Lagrange
+and Newton-Euler formalisms yield algebraically identical solutions to the same problem.
+
+Since this system is not subject to any potential energy, the Lagrangian of this system is simply
+
+\begin{equation}
+    \mathcal L=
+    \frac12m(\dot x^2+\dot y^2)
+    +\frac12I_G\dot\theta^2.
+\end{equation}
+
+Factoring in external forces, the generalized force vector is introduced.
+
+\begin{equation}
+    \mathbf q =
+    \begin{pmatrix}
+        x \\ y \\ \theta
+    \end{pmatrix}
+\end{equation}
+
+It has been defined
+
+\begin{equation}
+    \mathbf r_s =
+    \begin{pmatrix}
+        x \\ y
+    \end{pmatrix}
+     + R(\theta) \mathbf r
+\end{equation}
+
+where $\mathbf r = \begin{pmatrix} a \\ b \end{pmatrix}$. The skate's reaction force is
+
+\begin{equation}
+    \mathbf F_s = \lambda \hat\Lambda_n.
+\end{equation}
+
+The virtual displacement of the skate is expressed as an infinitesimal change in the generalized
+coordinates
+
+\begin{equation}
+    \delta \mathbf q =
+    \begin{pmatrix}
+        \delta x \\
+        \delta y \\
+        \delta \theta
+    \end{pmatrix}
+\end{equation}
+
+and thus the corresponding virtual displacement is
+
+\begin{equation}
+    \delta\mathbf r_S
+    =
+    \frac{\partial\mathbf r_S}{\partial x}\delta x
+    +
+    \frac{\partial\mathbf r_S}{\partial y}\delta y
+    +
+    \frac{\partial\mathbf r_S}{\partial\theta}\delta\theta.
+\end{equation}
+
+From the position equation, one may assert
+
+\begin{equation}
+    \frac{\partial \mathbf r_S}{\delta x} =
+    \begin{pmatrix}
+        1 \\ 0
+    \end{pmatrix}
+    \quad
+    \frac{\partial \mathbf r_S}{\delta y} =
+    \begin{pmatrix}
+        0 \\ 1
+    \end{pmatrix}
+\end{equation}
+
+and
+
+\begin{equation}
+    \frac{\partial R}{\partial \theta} = R(\theta) J
+\end{equation}
+
+where
+
+\begin{equation}
+    J=
+    \begin{pmatrix}
+    0&-1\\
+    1&0
+    \end{pmatrix}.
+\end{equation}
+
+Consequently,
+
+\begin{equation}
+    \delta\mathbf r_S
+    =
+    \begin{pmatrix}
+    \delta x\\
+    \delta y
+    \end{pmatrix}
+    +
+    R(\theta)J\mathbf r\,\delta\theta.
+\end{equation}
+
+Thus, the virtial work $\delta W = F_S^T \delta \mathbf r_S$ is
+
+\begin{equation}
+    \delta W
+    =
+    -\lambda\sin(\theta+\beta)\delta x
+    +\lambda\cos(\theta+\beta)\delta y
+    +\lambda h\,\delta\theta
+\end{equation}
+
+where $h=a\cos\beta+b\sin\beta$.
+
+\begin{equation}
+    \mathbf Q=
+    \lambda
+    \begin{pmatrix}
+    -\sin(\theta+\beta)\\
+    \cos(\theta+\beta)\\
+    h
+    \end{pmatrix}.
+\end{equation}
+
+The generalized force is defined by
+
+\begin{equation}
+    \delta W = \mathbf Q^T \delta q
+\end{equation}
+
+and in this coordinate ordering
+
+\begin{equation}
+    \delta W
+    =
+    Q_x\delta x+Q_y\delta y+Q_\theta\delta\theta.
+\end{equation}
+
+Using the equation above, the terms are identified
+
+\begin{align}
+Q_x&=-\lambda\sin(\theta+\beta),\\
+Q_y&=\lambda\cos(\theta+\beta),\\
+Q_\theta&=\lambda h.
+\end{align}
+
+\begin{equation}
+    \boxed{
+        \mathbf Q
+        =
+        \lambda
+        \begin{pmatrix}
+        -\sin(\theta+\beta)\\
+        \cos(\theta+\beta)\\
+        h
+        \end{pmatrix}.
+    }
+\end{equation}
+
+Thus, the Euler-Lagrange equations are written in the matrix equation
+
+\begin{equation}
+    M \ddot{\mathbf q} = A^T\lambda = \mathbf Q
+\end{equation}
+
+\subsection{Expanding the System to Two Skates}
+
+Consider two vectors that express the coordinates of the two skates relative to $G$ in the body-fixed
+basis.
+
+\begin{equation}
+    \mathbf r_1 =
+    \begin{pmatrix}
+        a_1 \\
+        b_1
+    \end{pmatrix}
+    \qquad
+    \mathbf r_2 =
+    \begin{pmatrix}
+        a_2 \\
+        b_2
+    \end{pmatrix}
+\end{equation}
+
+It is assumed that the blade orientations relative to the body-fixed $x$ axis are $\beta_1$ and
+$\beta_2$. The normal vectors in the world coordinates are
+
+\begin{align}
+    \hat\Lambda_{ni} =
+    \begin{pmatrix}
+        -\sin(\theta + \beta_i) \\
+        \cos(\theta + \beta_i)
+    \end{pmatrix}
+\end{align}
+
+where $i = 1,2$. Similar to the previous subsection, two scalars $h_1$ and $h_2$ are defined
+for the sake of brevity.
+
+\begin{equation}
+    h_i = a_i \cos\beta_i + b_i \sin\beta_i 
+\end{equation}
+
+It has been shown that $h_i$ is the signed perpendicular moment arm of the reaction force exerted
+by skate $i$ about $G$. The equations for the constraint in velocity due to a single skate have
+already been defined. A second one is introduced now.
+
+\begin{equation}
+    -\sin(\theta + \beta_i) \dot{x} + \cos(\theta + \beta_i)\dot{y} + h_i \dot\theta = 0
+\end{equation}
+
+There are three degrees of freedom being constrained by two equations. This leaves a single degree
+of freedom in the velocity of the body. This set of equations can be written out in matrix
+form.
+
+\begin{equation}
+\underbrace{
+\begin{pmatrix}
+-\sin(\theta+\beta_1)&
+\cos(\theta+\beta_1)&h_1\\
+-\sin(\theta+\beta_2)&
+\cos(\theta+\beta_2)&h_2
+\end{pmatrix}
+}_{A(\mathbf q)}
+\begin{pmatrix}
+\dot x\\
+\dot y\\
+\dot\theta
+\end{pmatrix}
+=
+\begin{pmatrix}
+0\\0
+\end{pmatrix}.
+\end{equation}
+
+Thus,
+
+\begin{equation}
+    A(\mathbf{q}) \dot{\mathbf{q}} = \mathbf 0.
+\end{equation}
+
+\subsubsection{Newton-Euler Equations of Motion}
+
+It has been established that each skate exerts a reaction force perpendicular its permitted
+direction of motion. It is assumed that there is no slipping.
+
+\begin{equation}
+    \mathbf F_i = \lambda_1 \hat\Lambda_{ni}
+\end{equation}
+
+Recall $\hat\Lambda_n = \begin{pmatrix}-\sin(\theta + \beta) \\ \cos(\theta  + \beta)\end{pmatrix}$.
+Applying Newton's Second Law about the $x$ and $y$ directions:
+
+\begin{align}
+    m\ddot{x} &= -\lambda_1 \sin(\theta + \beta_1) - \lambda_2 \sin(\theta + \beta_2) \\
+    m\ddot{y} &= \lambda_1 \cos(\theta + \beta_1) + \lambda_2 \cos(\theta + \beta_2).
+\end{align}
+
+Additionally, the torque about $G$ is computed for both skates. The torque for a single
+skate was $\tau_G = \lambda h$. Thus, the torque from two skates is
+
+\begin{align}
+    \tau_G = \sum_i \lambda_i h_i.
+\end{align}
+
+Applying Euler's Rotational equation
+
+\begin{equation}
+    I_G\ddot{\theta} = \sum \tau_G 
+\end{equation}
+
+we obtain
+
+\begin{equation}
+    I_G\ddot{\theta} = \lambda_1 h_1 + \lambda_2 h_2
+\end{equation}
+
+At this instance, there are three equations and five unknowns $\ddot{x}, \ddot{y}, \ddot{\theta},
+\lambda_1, \lambda_2$. Two additional equations are arrived at from differentiating
+the velocity constraints. These computations are simple enough to be done by hand,
+and thus symbolic differentiation is forgone --- the computers can do mathematics better
+than I can, but I can enjoy myself while I do it. You have no bits to tell you what to feel.
+
+
+\begin{align}
+    &\frac{d}{dt} \left(
+        -\sin(\theta + \beta_i) \dot{x} + \cos(\theta + \beta_i)\dot{y} + h_i \dot\theta
+        \right) = 0 \\
+    \implies&
+    -\sin(\theta + \beta_i) \ddot x
+    -\dot\theta \cos(\theta + \beta_i) \dot x
+    +\cos(\theta + \beta_i) \ddot y
+    -\dot\theta \sin(\theta + \beta_i) \dot y
+    + h_i\ddot{\theta} = 0
+\end{align}
+
+Acceleration terms are grouped on one side of the equation and velocity terms are
+grouped on the other side. To construct the DAE system, first the mass matrix is
+defined
+
+\begin{equation}
+    M =
+    \begin{pmatrix}
+        m & 0 & 0 \\
+        0 & m & 0  \\
+        0 & 0 & I_G
+    \end{pmatrix}
+\end{equation}
+
+and the reaction-force vector
+
+\begin{equation}
+    \mathbf \lambda =
+    \begin{pmatrix}
+        \lambda_1 \\
+        \lambda_2
+    \end{pmatrix}.
+\end{equation}
+
+The three Newton-Euler equations become
+
+\begin{equation}
+    M \ddot{\mathbf q} = A \mathbf \lambda
+\end{equation}
+
+and the last two equations can be expressed as
+
+\begin{equation}
+    \dot{A}\dot{\mathbf q} = A \ddot{\mathbf q}
+\end{equation}
+
+\subsubsection{Lagrangian Equations of Motion}
+The Lagrangian has only the kinetic energy terms:
+
+\begin{equation}
+    \mathcal L = \mathcal T =
+    \frac{1}{2}m \left( \dot x ^2 + \dot y ^2 \right) +
+    \frac{1}{2}I_G \dot\theta^2
+\end{equation}
+
+The Euler-Lagrange Equations with generalized forces are
+
+\begin{equation}
+    \frac{d}{dt}
+    \left(
+    \frac{\partial\mathcal L}{\partial\dot q_i}
+    \right)
+    -
+    \frac{\partial\mathcal L}{\partial q_i}
+    =Q_i
+\end{equation}
+
+
+For the coordinates chosen, $\mathbf q = \left( x,y,\theta \right)^T$, and thus
+
+\begin{equation}
+    \mathbf Q_i =
+    \begin{pmatrix}
+        m \ddot x \\
+        m \ddot y\\
+        I_G \ddot \theta
+    \end{pmatrix} = \lambda_i
+    \begin{pmatrix}
+        -\sin(\theta + \beta_i) \\
+        \cos(\theta + \beta_i) \\
+        h_i
+    \end{pmatrix}
+\end{equation}
+
+Since the non-conservative forces act on the same body
+
+\begin{equation}
+    \mathbf Q = \sum \mathbf Q_i.
+\end{equation}
+
+Notice that since
+
+\begin{equation}
+    \mathbf Q=
+    \begin{pmatrix}
+    -\lambda_1\sin(\theta+\beta_1)-\lambda_2\sin(\theta+\beta_2)\\
+    \lambda_1\cos(\theta+\beta_1)+\lambda_2\cos(\theta+\beta_2)\\
+    \lambda_1h_1+\lambda_2h_2
+    \end{pmatrix}
+\end{equation}
+
+takes the same form as
+
+\begin{equation}
+    \mathbf Q = A^T \mathbf \lambda
+\end{equation}
+
+demonstrating that the Euler-Lagrange equations can be written out as
+
+\begin{equation}
+    M \ddot{\mathbf q} = A^T \mathbf \lambda.
+\end{equation}
+
+This demonstrates that the Euler-Lagrange equations and the Newton-Euler equations
+are algebraically equivalent.
+
+\subsection{Numerical Solving for the Two Skates Problem}
+
+\begin{minted}{julia}
+# Safely create body parameters
+function RigidBodyParams(; m=1.0, IG=0.30,
+                         skates=[Skate(0.4, 0.1, 0.0)])
+    m > 0 || throw(ArgumentError("Mass must be positive"))
+    IG > 0 || throw(ArgumentError("IG must be positive"))
+    1 <= length(skates) <= 2 ||
+        throw(ArgumentError("This project supports one or two skates"))
+    p = RigidBodyParams(Float64(m), Float64(IG), collect(skates))
+    A0 = construct_constraint_matrix(0.0, p)
+    rank(A0; atol=1e-11) == length(skates) ||
+        throw(ArgumentError("Redundant skates: the two skate-normal lines coincide"))
+    return p
+end
+
+# Get body directions (local basis)
+function body_directions(s::Skate)
+    t = [cos(s.beta), sin(s.beta)]
+    n = [-sin(s.beta), cos(s.beta)]
+    return t, n
+end
+
+# Rotation matrix to global basis
+rotation_matrix(theta::Real) = [cos(theta) -sin(theta); sin(theta) cos(theta)]
+
+# ---- Matrices ---- #
+# Constraint matrix
+function construct_constraint_matrix(theta::Real, p::RigidBodyParams)
+    A = zeros(Float64, length(p.skates), 3)
+    for (i, s) in enumerate(p.skates)
+        t, _ = body_directions(s)
+        psi = theta + s.beta
+        A[i, 1] = -sin(psi)
+        A[i, 2] =  cos(psi)
+        A[i, 3] = dot(s.r, t)  # reaction moment arm h_i
+    end
+    return A
+end
+
+# RHS Matrix
+function construct_rhs_vector(u, p::RigidBodyParams)
+    theta = u[3]
+    vx, vy, omega = u[4:6]
+    b = zeros(Float64, length(p.skates))
+    for (i, s) in enumerate(p.skates)
+        psi = theta + s.beta
+        b[i] = omega * (cos(psi)*vx + sin(psi)*vy)
+    end
+    return b
+end
+
+# System Matrix
+function construct_system_matrix(u, p::RigidBodyParams)
+    A = construct_constraint_matrix(u[3], p)
+    n = length(p.skates)
+    K = zeros(Float64, 3+n, 3+n)
+    K[1,1] = p.m
+    K[2,2] = p.m
+    K[3,3] = p.IG
+    K[1:3, 4:end] .= -transpose(A)
+    K[4:end, 1:3] .= A
+    return K
+end
+
+# -- Solver -- #
+# Solve for the matrices above
+function solve_reactions_and_accelerations(u, p::RigidBodyParams)
+    K = construct_system_matrix(u, p)
+    rhs = vcat(zeros(3), construct_rhs_vector(u, p))
+    return K \ rhs
+end
+
+\end{minted}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Problems/2skates/NE-DAE-figures/one_skate/trajectories.png}
+        \caption{Trajectories}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Problems/2skates/NE-DAE-figures/one_skate/report_snapshot.png}
+        \caption{Report snapshot}
+    \end{subfigure}
+
+    \medskip
+    \begin{subfigure}[t]{0.68\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Problems/2skates/NE-DAE-figures/one_skate/angles_plot.png}
+        \caption{Angles plot}
+    \end{subfigure}
+    \caption{Newton--Euler DAE results for one skate.}
+    \label{fig:one-skate-results}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Problems/2skates/NE-DAE-figures/two_skates_rotation/trajectories.png}
+        \caption{Trajectories}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Problems/2skates/NE-DAE-figures/two_skates_rotation/report_snapshot.png}
+        \caption{Report snapshot}
+    \end{subfigure}
+
+    \medskip
+    \begin{subfigure}[t]{0.68\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Problems/2skates/NE-DAE-figures/two_skates_rotation/angles_plot.png}
+        \caption{Angles plot}
+    \end{subfigure}
+    \caption{Newton--Euler DAE results for two skates with intersecting normal lines (rotation).}
+    \label{fig:two-skate-rotation-results}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Problems/2skates/NE-DAE-figures/two_skates_translation/trajectories.png}
+        \caption{Trajectories}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Problems/2skates/NE-DAE-figures/two_skates_translation/report_snapshot.png}
+        \caption{Report snapshot}
+    \end{subfigure}
+
+    \medskip
+    \begin{subfigure}[t]{0.68\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Problems/2skates/NE-DAE-figures/two_skates_translation/angles_plot.png}
+        \caption{Angles plot}
+    \end{subfigure}
+    \caption{Newton--Euler DAE results for two skates with distinct parallel normal lines (translation).}
+    \label{fig:two-skate-translation-results}
+\end{figure}
+
+\subsection{Analytical Solution using Geometry}
+
+Consider the velocity of any point $S$ on the body relative another point $C$.
+
+\begin{equation}
+    \mathbf v_S = \mathbf v_C + \omega \times \mathbf r_{S/C}
+\end{equation}
+
+Operating under the assumption that $\exists C \$ \mathbf v_C = 0$ (for example
+any stationary point in the global basis),
+
+\begin{equation}
+    \mathbf v_S = \omega \times \mathbf r_{S/C}
+\end{equation}
+
+where $\omega = \dot\theta \hat z$. Given the cross product above, one may assert
+that
+
+\begin{equation}
+    \mathbf v_S \perp \mathbf r_{S/C}.
+\end{equation}
+
+Assuming that the body undergoes circular motion, the vector $\mathbf r_{S/C}$
+connects the point $S$ with the center of motion. For each skate, the velocity
+must be along its blade.
+
+\begin{equation}
+    \mathbf v_{Si} \parallel \hat\Lambda_{ti}
+\end{equation}
+
+and therefore the line joining $S_i$ to a possible center of rotation must
+be parallel to the normal axis.
+
+\begin{equation}
+    \mathbf r_{Si/C} \perp \hat \Lambda_{ni}
+\end{equation}
+
+and this must hold true for both $i = 1$ and $i=2$. Consequently, the centre of rotation must lie on both skate-normal lines.
+
+
+
+\begin{minted}{julia}
+# Function to get the analytical solution
+function analytic_two_skate_state(u0, p::RigidBodyParams, elapsed::Real)
+    mode, c = skate_geometry(p)
+    if mode == :translation
+        return [u0[1] + elapsed*u0[4],
+                u0[2] + elapsed*u0[5], u0[3],
+                u0[4], u0[5], 0.0]
+    end
+    omega = u0[6]
+    center = u0[1:2] + rotation_matrix(u0[3])*c
+    theta = u0[3] + omega*elapsed
+    rc_world = rotation_matrix(theta)*c
+    pos = center - rc_world
+    vel = -omega*J90*rc_world
+    return [pos[1], pos[2], theta, vel[1], vel[2], omega]
+end
+\end{minted}
